@@ -65,6 +65,17 @@ poetry run uvicorn app.main:app --reload
 docker-compose up --build
 ```
 
+### Daily market sentiment (optional)
+
+Set `ASSETFEED_API_KEY` (and `AINEWSTRACKER_SERVICE_TOKEN`) to read a daily sentiment index over public posts about a ticker, next to the article feed:
+
+```http
+GET /v1/market-sentiment/AAPL?class=stock
+Authorization: Bearer <service-credential>
+```
+
+`class` is `stock` (default), `etf` or `crypto`. The answer holds the latest value (0 to 100) with its label and the daily points of the last 7 days. The newest point can be the day before yesterday. It is information only, not a trading signal, and it does not change the FinBERT results of articles. The data comes from [AssetFeed](https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=AINewsTracker).
+
 ### Documentation
 
 The documentation of the API is available at the following URL: http://localhost:8000/api/v1/docs

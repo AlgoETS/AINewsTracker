@@ -9,6 +9,11 @@ from fastapi import APIRouter, Header, HTTPException, Query
 
 from app.config import Settings
 from app.core.repo.article import get_articles_for_integration
+from app.core.services.assetfeed import (
+    ASSET_CLASSES,
+    AssetFeedError,
+    fetch_market_sentiment,
+)
 from app.models.article import Article
 
 router = APIRouter(prefix="/v1", tags=["Integration"])
@@ -112,3 +117,31 @@ async def get_integration_articles(
         "data": [serialize_article(article) for article in page],
         "meta": {"nextCursor": next_cursor},
     }
+
+
+@router.get("/market-sentiment/{symbol}")
+async def get_market_sentiment(
+    symbol: str,
+    asset_class: str = Query("stock", alias="class"),
+    authorization: Optional[str] = Header(None),
+):
+    await require_service_credential(authorization)
+    if not settings.ASSETFEED_API_KEY:
+        raise HTTPException(
+            status_code=503, detail="ASSETFEED_API_KEY is not configured"
+        )
+    normalized_symbol = symbol.strip().upper()
+    if not normalized_symbol or len(normalized_symbol) > 20:
+        raise HTTPException(status_code=400, detail="invalid symbol")
+    if asset_class not in ASSET_CLASSES:
+        raise HTTPException(
+            status_code=400, detail=f"class must be one of {', '.join(ASSET_CLASSES)}"
+        )
+    try:
+        return await fetch_market_sentiment(
+            normalized_symbol, asset_class, settings.ASSETFEED_API_KEY
+        )
+    except AssetFeedError as error:
+        raise HTTPException(
+            status_code=error.status_code, detail=error.detail
+        ) from error
