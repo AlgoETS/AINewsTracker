@@ -74,6 +74,9 @@ class Settings:
             "AINEWSTRACKER_SERVICE_TOKEN", ""
         )
 
+        # Optional: daily market sentiment from AssetFeed (empty = turned off)
+        self.ASSETFEED_API_KEY = self.get_env_variable("ASSETFEED_API_KEY", "")
+
         self.BASE_URL_BINANCE = self.get_env_variable(
             "BASE_URL_BINANCE", "https://api.binance.com"
         )
